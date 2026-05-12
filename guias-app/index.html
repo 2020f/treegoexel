@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Guias Pendientes por Mensajero</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="title-container">
+                <h1>Guias Pendientes por Mensajero</h1>
+                <p>Seguimiento de entregas y control de pendientes</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Upload Section -->
+        <section id="upload-section" class="upload-section">
+            <h2>Cargar Archivo de Guias</h2>
+            <p class="upload-description">Adjunta el archivo Excel de exportacion de guias de embarque</p>
+
+            <div class="upload-area">
+                <div class="upload-card single" id="upload-card">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h3>Guias de Embarque</h3>
+                    <p>Arrastra o haz clic para seleccionar</p>
+                    <input type="file" accept=".xlsx,.xls" id="file-input" hidden>
+                    <div class="upload-status">
+                        <span class="status-icon pending"></span>
+                        <span class="status-text" id="file-status">Sin archivo</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-analyze" class="btn-analyze" disabled>
+                <span id="btn-analyze-text">Selecciona un archivo</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progress-section" class="progress-section hidden">
+            <div class="progress-container">
+                <h3 id="progress-title">Procesando...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-text" id="progress-text">0%</p>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="dashboard-section hidden">
+            <!-- Header del Dashboard -->
+            <div class="dashboard-header">
+                <div class="dashboard-nav">
+                    <button id="tab-dashboard" class="tab-btn tab-active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        Dashboard
+                    </button>
+                    <button id="tab-cientifico" class="tab-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path></svg>
+                        🔬 Científico de Datos
+                    </button>
+                </div>
+                <button id="btn-new-analysis" class="btn-new-analysis">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M8 16H3v5"></path>
+                    </svg>
+                    Nuevo Analisis
+                </button>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label for="filter-punto">Punto de escaneo:</label>
+                    <select id="filter-punto" class="filter-select">
+                        <option value="">Todos los puntos</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-fecha-desde">Fecha desde:</label>
+                    <input type="date" id="filter-fecha-desde" class="filter-date">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-fecha-hasta">Fecha hasta:</label>
+                    <input type="date" id="filter-fecha-hasta" class="filter-date">
+                </div>
+                <button id="btn-aplicar-filtros" class="btn-filter">Aplicar filtros</button>
+                <button id="btn-limpiar-filtros" class="btn-filter-secondary">Limpiar</button>
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpi-grid" id="kpi-container"></div>
+
+            <!-- Charts -->
+            <div class="charts-header" id="charts-header">
+                <span></span>
+                <button id="btn-download-charts" class="btn-download-image btn-download-charts hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    Descargar gráficas
+                </button>
+            </div>
+            <div class="charts-grid" id="charts-container">
+                <div class="chart-card">
+                    <h4 id="chart-mensajeros-title">Top 5 mensajeros críticos</h4>
+                    <div class="chart-container">
+                        <canvas id="chart-mensajeros"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h4>Distribución: En ruta vs Sin enrutar</h4>
+                    <div class="chart-container">
+                        <canvas id="chart-distribucion"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pivot Table -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel-icon">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="9" y1="21" x2="9" y2="9"></line>
+                        </svg>
+                        Tabla de pendientes por mensajero y fecha
+                    </h3>
+                </div>
+                <div class="panel-content">
+                    <div class="table-controls">
+                        <input type="text" id="search-table" placeholder="Buscar mensajero..." class="table-search">
+                        <button id="btn-download-excel" class="btn-download">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Descargar Excel
+                        </button>
+                        <button id="btn-download-image" class="btn-download-image">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            Descargar visual
+                        </button>
+                    </div>
+                    <div class="table-container pivot-table-container">
+                        <table id="pivot-table" class="data-table pivot-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        <!-- ==========================================
+             SECCIÓN CIENTÍFICO DE DATOS
+             ========================================== -->
+        <section id="cientifico-section" class="cientifico-section hidden">
+
+            <!-- KPIs Científicos -->
+            <div class="cs-header">
+                <div class="cs-badge">🔬 ANÁLISIS INTELIGENTE</div>
+                <p class="cs-subtitle">Proyecciones, patrones y diagnóstico avanzado basado en los datos actuales</p>
+            </div>
+
+            <div class="kpi-grid" id="cs-kpi-container"></div>
+
+            <!-- Alertas Inteligentes -->
+            <div class="dashboard-panel cs-panel-alert">
+                <div class="panel-header">
+                    <h3><span class="panel-icon-emoji">🚨</span> Alertas Inteligentes</h3>
+                </div>
+                <div class="panel-content">
+                    <div id="cs-alertas"></div>
+                </div>
+            </div>
+
+            <!-- Gráficas Científicas: fila 1 -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4>📊 Distribución de antigüedad de guías</h4>
+                    <div class="chart-container">
+                        <canvas id="cs-chart-antiguedad"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h4>📈 Tendencia diaria de acumulación</h4>
+                    <div class="chart-container">
+                        <canvas id="cs-chart-tendencia"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficas Científicas: fila 2 -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4>⚠️ Índice de Riesgo por Mensajero (Top 10)</h4>
+                    <p class="chart-subtitle">Fórmula: Pendientes × Días Promedio en sistema</p>
+                    <div class="chart-container">
+                        <canvas id="cs-chart-riesgo"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h4>🗺️ Ciudades con mayor tiempo de retención</h4>
+                    <p class="chart-subtitle">Promedio de días que lleva una guía sin ser entregada</p>
+                    <div class="chart-container">
+                        <canvas id="cs-chart-ciudades"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Rendimiento por Mensajero -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3><span class="panel-icon-emoji">🏆</span> Ranking de Rendimiento por Mensajero</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="table-container" style="max-height:500px">
+                        <table class="data-table cs-table" id="cs-tabla-rendimiento">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Mensajero</th>
+                                    <th>Pendientes</th>
+                                    <th>Días prom.</th>
+                                    <th>Días máx.</th>
+                                    <th>Índice Riesgo</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cs-tbody-rendimiento"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proyección Sin Enrutar -->
+            <div class="dashboard-panel cs-panel-proyeccion">
+                <div class="panel-header">
+                    <h3><span class="panel-icon-emoji">🔮</span> Proyección: Crecimiento Sin Enrutar</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="charts-grid" style="margin-bottom:0">
+                        <div>
+                            <div id="cs-proyeccion-info"></div>
+                        </div>
+                        <div class="chart-card" style="margin:0;box-shadow:none;padding:0">
+                            <div class="chart-container" style="height:220px">
+                                <canvas id="cs-chart-proyeccion"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        </section>
+    </main>
+
+    <!-- Modal para detalle de guias -->
+    <div id="modal-detalle" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalle de Guias</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info" id="modal-info"></div>
+                <div class="table-container modal-table-container">
+                    <table id="modal-table" class="data-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+</body>
+</html>

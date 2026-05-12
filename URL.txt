@@ -1,0 +1,127 @@
+● Manual de Uso — Guias Pendientes por Mensajero
+
+  ---
+  ¿Qué hace esta aplicación?
+
+  Analiza el archivo Excel de exportación de guías de embarque y genera un dashboard
+  interactivo con tablas, gráficas y análisis inteligente del estado de las entregas
+  pendientes.
+
+  ---
+  1. CARGAR EL ARCHIVO
+
+  1. Abre la aplicación en el navegador (index.html)
+  2. Verás la pantalla de inicio con una tarjeta de carga
+  3. Haz clic en "Guias de Embarque" o arrastra el archivo Excel directamente sobre la
+  tarjeta
+  4. El archivo debe ser .xlsx o .xls — el mismo formato que exporta el sistema
+  5. Una vez seleccionado, el botón "Selecciona un archivo" cambia a "Analizar Datos" —
+  haz clic en él
+  6. Espera la barra de progreso. En segundos el dashboard estará listo
+
+  ▎ El mismo archivo funciona cada vez que se actualice con nuevas fechas o datos — no
+  necesita ningún ajuste.
+
+  ---
+  2. DASHBOARD (pestaña principal)
+
+  Filtros
+
+  En la parte superior puedes filtrar por:
+  - Punto de escaneo — selecciona una sucursal específica o deja "Todos los puntos"
+  - Fecha desde / Fecha hasta — restringe el rango de fechas
+  - Clic en "Aplicar filtros" para actualizar todo
+  - Clic en "Limpiar" para volver a ver todo
+
+  KPIs (indicadores principales)
+
+  Cuatro tarjetas muestran de un vistazo:
+  - Total paquetes pendientes — suma total de guías sin entregar
+  - Paquetes antiguos (5+ días) — guías que llevan más de 5 días en el sistema
+  - Mensajero más crítico — el que más guías acumula
+  - Sin enrutar — guías que no han sido asignadas a nadie
+
+  Gráficas
+
+  - Top 5 puntos críticos — barra horizontal con los mensajeros de mayor acumulación
+  - Distribución En ruta vs Sin enrutar — dona que muestra el porcentaje asignado vs sin
+   asignar
+
+  Tabla de pendientes por mensajero y fecha
+
+  La tabla principal. Cada fila es un mensajero, cada columna es una fecha.
+
+  Colores de las celdas:
+  - 🟢 Verde → fecha reciente (0-1 días atrás)
+  - 🟠 Naranja → fecha de hace 2-3 días
+  - 🔴 Rojo/Salmón → fecha antigua (4+ días)
+
+  Buscar: Escribe en el campo "Buscar mensajero..." para filtrar filas en tiempo real.
+
+  Descargar Excel: Exporta la tabla completa en formato .xlsx con los mismos colores.
+
+  Descargar visual: Captura la tabla como imagen .png para compartir por WhatsApp o
+  correo.
+
+  ---
+  3. CIENTÍFICO DE DATOS (pestaña avanzada)
+
+  Haz clic en la pestaña "🔬 Científico de Datos" para ver el análisis inteligente.
+
+  KPIs Avanzados
+
+  - Tiempo promedio en sistema — promedio de días que lleva una guía sin entregarse
+  - Guías críticas (+11 días) — cantidad de guías con más de 11 días acumulados
+  - Crecimiento Sin Enrutar diario — cuántas guías sin asignar se acumulan por día
+  - Proyección Sin Enrutar mañana — estimado de cuántas habrá al día siguiente
+
+  Alertas Inteligentes
+
+  El sistema detecta automáticamente situaciones de riesgo y las muestra con colores:
+  - 🔴 Rojo — crítico, requiere acción inmediata
+  - 🟠 Naranja — alto riesgo
+  - 🟡 Amarillo — advertencia
+  - 🟢 Verde — situación bajo control
+
+  Gráficas de análisis
+
+  - Distribución de antigüedad — cuántas guías hay en cada rango de edad (Hoy / 1-2 días
+   / 3-5 días, etc.)
+  - Tendencia diaria de acumulación — línea de tiempo con el total diario y las sin
+  enrutar
+  - Índice de Riesgo por Mensajero (Top 10) — combina cantidad de guías × días promedio.
+   El más alto es el más urgente de atender
+  - Ciudades con mayor tiempo de retención — ciudades donde las guías tardan más días en
+   ser entregadas
+
+  Ranking de Rendimiento por Mensajero
+
+  Tabla completa ordenada por riesgo. Para cada mensajero muestra:
+  - Guías pendientes, días promedio, días máximo, índice de riesgo
+  - Badge de estado: Crítico / Alto / Medio / Bajo
+  - Acción recomendada: qué hacer con ese mensajero
+
+  Proyección Sin Enrutar
+
+  Basada en la tasa de crecimiento de los últimos días, estima cuántas guías sin asignar
+   habrá en los próximos 3 días si no se toma acción.
+
+  ---
+  4. NUEVO ANÁLISIS
+
+  Para cargar un archivo diferente o una versión actualizada del mismo, haz clic en el
+  botón "Nuevo Análisis" (esquina superior derecha). Esto regresa a la pantalla de carga
+   sin perder nada.
+
+  ---
+  Preguntas frecuentes
+
+  ¿Puedo cargar el mismo Excel con fechas diferentes?
+  Sí. La aplicación detecta automáticamente las columnas de fechas cada vez.
+
+  ¿Los datos se guardan en algún servidor?
+  No. Todo el procesamiento ocurre en tu navegador. El archivo nunca sale de tu
+  computadora.
+
+  ¿Funciona sin internet?
+  No. Requiere conexión para cargar las librerías de gráficas (Chart.js, xlsx).
